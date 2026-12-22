@@ -25,6 +25,26 @@ test("dashboard shows seeded projects and opens review", async ({ page }) => {
   await expect(page.getByText("Quality Review Mode")).toBeVisible();
 });
 
+test("browser history restores the dashboard search and project review", async ({ page }) => {
+  await page.goto("/projects");
+  const search = page.getByRole("main").getByPlaceholder("Search projects...");
+  await search.fill("Cyber");
+  await expect(page).toHaveURL(/\/projects\?search=Cyber$/);
+  const openProject = page.getByRole("link", { name: "Open", exact: true });
+  await expect(openProject).toHaveCount(1);
+  await openProject.click();
+  await expect(page).toHaveURL(/\/projects\/project-cyber\/review$/);
+  await expect(page.getByText("Quality Review Mode")).toBeVisible();
+
+  await page.goBack();
+  await expect(search).toHaveValue("Cyber");
+  await expect(openProject).toHaveCount(1);
+  await expect(page.getByText("Cyber Neon Vol. 1")).toBeVisible();
+
+  await page.goForward();
+  await expect(page.getByText("Quality Review Mode")).toBeVisible();
+});
+
 test("upload selection enters project setup", async ({ page }) => {
   await page.goto("/");
   await page.setInputFiles("input[type='file']", {
