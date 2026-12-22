@@ -10,7 +10,7 @@ const outputDir = path.join(resultsRoot, "team");
 async function auditDisabledTeamRoute() {
   const startedAt = new Date().toISOString();
   const browser = await chromium.launch({ headless: process.env.HEADLESS !== "false" });
-  let finalPath = "";
+  let finalPath;
 
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });

@@ -124,12 +124,7 @@ async function ensureHttpProjectFixture() {
 
 function projectRoute(routeName, mockProjectId = "project-cyber") {
   return async (page) => {
-    let httpProjectId = null;
-    try {
-      httpProjectId = await ensureHttpProjectFixture();
-    } catch {
-      httpProjectId = null;
-    }
+    const httpProjectId = await ensureHttpProjectFixture().catch(() => null);
 
     if (httpProjectId) {
       await defaultPrepare(page, `/projects/${httpProjectId}/${routeName}`);
@@ -404,7 +399,7 @@ async function auditButton(browser, config, button) {
   });
 
   let before = null;
-  let after = null;
+  let after;
   let actionError = null;
 
   try {
@@ -557,12 +552,11 @@ async function auditPage(options) {
   ensureDir(outputDir);
 
   const browser = await chromium.launch({ headless: HEADLESS, slowMo: HEADLESS ? 0 : 40 });
-  let buttons = [];
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     await config.prepare(page, config.path);
-    buttons = addLabelOccurrences(await collectButtons(page));
+    const buttons = addLabelOccurrences(await collectButtons(page));
     await context.close();
 
     const results = [];
